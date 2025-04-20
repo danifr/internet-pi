@@ -16,6 +16,11 @@ pihole_timezone: America/Chicago
 pihole_password: "change-this-password"
 pihole_upstream_dns: ""  # e.g. '10.0.2.1' or '1.1.1.1;1.0.0.1'; empty uses Pi-hole default
 
+# Raspberry monitoring configuration
+raspberry_monitoring_enable: false
+telegraf_retention_policy: '90d'
+telegraf_password: 'admin'
+
 # Internet monitoring configuration.
 monitoring_enable: true
 monitoring_grafana_admin_password: "admin"
