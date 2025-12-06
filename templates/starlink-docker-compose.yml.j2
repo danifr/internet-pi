@@ -3,7 +3,7 @@
 services:
   starlink-exporter:
     container_name: starlink-exporter
-    image: ghcr.io/joshuasing/starlink_exporter:0.9.2
+    image: ghcr.io/joshuasing/starlink_exporter:{{ docker_image_versions.starlink_exporter }}
     ports:
       - "9451:9451"
     restart: unless-stopped
