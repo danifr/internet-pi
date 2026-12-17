@@ -3,7 +3,7 @@
   ansible.builtin.file:
     path: "{{ config_dir }}/starlink-exporter"
     state: directory
-    mode: 0755
+    mode: '0755'
 
 - name: Copy Starlink docker-compose template to Pi.
   ansible.builtin.template:
@@ -20,4 +20,4 @@
   ansible.builtin.copy:
     src: files/starlink-overview.json
     dest: "{{ config_dir }}/internet-monitoring/grafana/provisioning/dashboards/"
-    mode: 0644
+    mode: '0644'

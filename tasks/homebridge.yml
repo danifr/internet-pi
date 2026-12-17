@@ -3,7 +3,7 @@
   ansible.builtin.file:
     path: "{{ config_dir }}/homebridge"
     state: directory
-    mode: 0755
+    mode: '0755'
   register: homebridge_dir
 
 - name: Copy Homebridge docker-compose template to Pi.
@@ -24,7 +24,7 @@
   ansible.builtin.file:
     path: "{{ homebridge_dir.path }}/homebridge"
     state: directory
-    mode: 0755
+    mode: '0755'
 
 - name: Copy Homebridge Avahi daemon config to Pi.
   ansible.builtin.template:
@@ -95,7 +95,15 @@
 
 - name: Install homebridge-camera-ffmpeg plugin.
   ansible.builtin.command:
-    cmd: docker exec homebridge npm --prefix /var/lib/homebridge install @homebridge-plugins/homebridge-camera-ffmpeg@latest
+    argv:
+      - docker
+      - exec
+      - homebridge
+      - npm
+      - --prefix
+      - /var/lib/homebridge
+      - install
+      - "@homebridge-plugins/homebridge-camera-ffmpeg@latest"
   register: plugin_install
   changed_when: "'added' in plugin_install.stdout"
   failed_when: plugin_install.rc != 0

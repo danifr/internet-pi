@@ -11,7 +11,7 @@
   ansible.builtin.file:
     path: "{{ config_dir }}/wireguard"
     state: directory
-    mode: 0755
+    mode: '0755'
   register: wireguard_dir
 
 - name: Copy wireguard docker-compose template.

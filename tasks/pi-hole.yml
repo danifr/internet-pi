@@ -3,7 +3,7 @@
   ansible.builtin.file:
     path: "{{ config_dir }}/pi-hole"
     state: directory
-    mode: 0755
+    mode: '0755'
   register: pi_hole_dir
 
 - name: Copy Pi-hole docker-compose template to Pi.
