@@ -32,7 +32,8 @@
       dest: pinghosts.yaml
   notify: Restart prometheus
 
-# Vendored from eko/pihole-exporter v1.2.0; update this file manually when upgrading the exporter.
+# Vendored from eko/pihole-exporter v1.4.0 with the datasource pinned to "prometheus";
+# update this file manually when upgrading the exporter.
 - name: Copy pihole-exporter dashboard to Grafana.
   ansible.builtin.copy:
     src: files/pihole-exporter.json

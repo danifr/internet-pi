@@ -6,20 +6,20 @@ config_dir: '~'
 docker_network_front: 'internet-monitoring-front-tier'  # services exposed via nginx-proxy
 docker_network_back: 'internet-monitoring-back-tier'    # Prometheus and its scrape targets
 
-# Docker image versions
+# Docker image versions (all have linux/arm/v7 images unless noted).
 docker_image_versions:
   nginx_proxy: '1.11-alpine'
-  prometheus: 'v3.13.1'
-  grafana: '13.1.1'
-  blackbox_exporter: 'v0.28.0'
+  prometheus: 'v3.17.0'
+  grafana: '13.4.0'
+  blackbox_exporter: 'v0.30.0'
   speedtest_exporter: 'v3.5.4'
-  node_exporter: 'v1.12.1'
-  pihole: '2026.07.2'
-  pihole_exporter: 'v1.2.0'
+  node_exporter: 'v1.13.1'
+  pihole: '2026.11.0'
+  pihole_exporter: 'v1.4.0'
   wireguard: '14'
-  homebridge: '2026-07-20'
-  php_apache: '8.5.8-apache'
-  starlink_exporter: '0.9.2'
+  homebridge: '2026-12-11'
+  php_apache: '8.5.13-apache'
+  starlink_exporter: '0.10.1'  # amd64/arm64 only, no 32-bit image
 
 # Domain names configuration (related services need to be enabled).
 domain_name_enable: false
