@@ -91,11 +91,11 @@ It should also work with Ubuntu for Pi, or Arch Linux, but has not been tested o
 
 ### Pi-hole
 
-Visit the Pi's IP address (e.g. http://192.168.1.10/admin) and use the `pihole_password` you configured in your `config.yml` file. An existing pi-hole installation can be left unaltered by disabling the setup of this project's installation in your `config.yml` (`pihole_enable: false`). To use your own upstream DNS server (e.g. a router running Unbound), set `pihole_upstream_dns`; servers set this way are read-only in the Pi-hole UI.
+Visit the Pi's IP address (e.g. http://192.168.1.10/admin), or `http://pihole.<domain_name>/admin` if `domain_name_enable` is set, and use the `pihole_password` you configured in your `config.yml` file. An existing pi-hole installation can be left unaltered by disabling the setup of this project's installation in your `config.yml` (`pihole_enable: false`). To use your own upstream DNS server (e.g. a router running Unbound), set `pihole_upstream_dns`; servers set this way are read-only in the Pi-hole UI.
 
 ### Grafana
 
-Visit the Pi's IP address with port 3030 (e.g. http://192.168.1.10:3030/), and log in with username `admin` and the password `monitoring_grafana_admin_password` you configured in your `config.yml`.
+Visit `http://grafana.<domain_name>/` if `domain_name_enable` is set, or the Pi's IP address with port 3030 otherwise (e.g. http://192.168.1.10:3030/), and log in with username `admin` and the password `monitoring_grafana_admin_password` you configured in your `config.yml`.
 
 To find the dashboard, navigate to Dashboards, click Browse, then go to the Internet connection dashboard. If you star this dashboard, it will appear on the Grafana home page.
 

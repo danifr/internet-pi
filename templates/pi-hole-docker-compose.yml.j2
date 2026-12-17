@@ -23,13 +23,9 @@ services:
     ports:
       - "53:53/tcp"
       - "53:53/udp"
-      - "67:67/udp"
-{% if domain_name_enable and domain_name and domain_pihole %}
-      - "38080:80/tcp"
-{% else %}
+{% if not (domain_name_enable and domain_name and domain_pihole) %}
       - "80:80/tcp"
 {% endif %}
-      - "443:443/tcp"
     environment:
       TZ: '{{ pihole_timezone }}'
       FTLCONF_webserver_api_password: '{{ pihole_password }}'
@@ -88,8 +84,8 @@ services:
     hostname: 'pihole-exporter'
     networks:
       - back-tier
-    ports:
-      - "9617:9617"
+    expose:
+      - 9617
     environment:
       PIHOLE_HOSTNAME: '{{ pihole_hostname }}'
       PIHOLE_PASSWORD: '{{ pihole_password }}'
