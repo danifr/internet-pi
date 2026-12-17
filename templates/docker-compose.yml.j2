@@ -13,7 +13,7 @@ networks:
     external: true
 
 services:
-{% if domain_name_enable %}
+{% if vhosts %}
   nginx-proxy:
     image: nginxproxy/nginx-proxy:{{ docker_image_versions.nginx_proxy }}
     restart: always
@@ -42,7 +42,7 @@ services:
       - '--storage.tsdb.wal-segment-size=32MB'
       - '--web.console.libraries=/usr/share/prometheus/console_libraries'
       - '--web.console.templates=/usr/share/prometheus/consoles'
-{% if not (domain_name_enable and domain_name and domain_prometheus) %}
+{% if not prometheus_vhost %}
     ports:
       - 9090:9090
 {% endif %}
@@ -51,11 +51,11 @@ services:
       - speedtest:speedtest
     networks:
       - back-tier
-{% if domain_name_enable and domain_name and domain_prometheus %}
+{% if prometheus_vhost %}
     depends_on:
       - nginx-proxy
     environment:
-      - VIRTUAL_HOST={{ domain_prometheus }}.{{ domain_name }}
+      - VIRTUAL_HOST={{ prometheus_vhost }}
       - VIRTUAL_PORT=9090
 {% endif %}
 
@@ -66,7 +66,7 @@ services:
       - /etc/localtime:/etc/localtime:ro
       - grafana_data:/var/lib/grafana
       - ./grafana/provisioning/:/etc/grafana/provisioning/
-{% if not (domain_name_enable and domain_name and domain_grafana) %}
+{% if not grafana_vhost %}
     ports:
       - 3030:3000
 {% endif %}
@@ -77,10 +77,10 @@ services:
       - front-tier
     depends_on:
       - prometheus
-{% if domain_name_enable and domain_name and domain_grafana %}
+{% if grafana_vhost %}
       - nginx-proxy
     environment:
-      - VIRTUAL_HOST={{ domain_grafana }}.{{ domain_name }}
+      - VIRTUAL_HOST={{ grafana_vhost }}
       - VIRTUAL_PORT=3000
 {% endif %}
 

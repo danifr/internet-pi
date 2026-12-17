@@ -18,7 +18,7 @@
     src: templates/homebridge-nginx-proxy.conf.j2
     dest: "{{ homebridge_dir.path }}/nginx-proxy.conf"
     mode: '0640'
-  when: domain_name_enable and domain_name and domain_homebridge is defined
+  when: homebridge_vhost | length > 0
   notify: Restart homebridge
 
 - name: Ensure Homebridge data directory exists.

@@ -25,7 +25,7 @@ services:
       - HOMEBRIDGE_CONFIG_UI=1
       - HOMEBRIDGE_CONFIG_UI_PORT={{ homebridge_port }}
 
-{% if domain_name_enable and domain_name and domain_homebridge %}
+{% if homebridge_vhost %}
   homebridge-proxy:
     image: nginx:alpine
     container_name: homebridge-proxy
@@ -33,7 +33,7 @@ services:
     networks:
       - front-tier
     environment:
-      - VIRTUAL_HOST={{ domain_homebridge }}.{{ domain_name }}
+      - VIRTUAL_HOST={{ homebridge_vhost }}
       - VIRTUAL_PORT=80
     volumes:
       - ./nginx-proxy.conf:/etc/nginx/conf.d/default.conf:ro

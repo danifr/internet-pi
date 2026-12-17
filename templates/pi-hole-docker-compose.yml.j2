@@ -1,7 +1,7 @@
 # {{ ansible_managed }}
 ---
 networks:
-{% if domain_name_enable and domain_name and domain_pihole %}
+{% if pihole_vhost %}
 {# Make sure pihole and nginx-proxy are in the same network #}
   front-tier:
     name: {{ docker_network_front }}
@@ -23,7 +23,7 @@ services:
     ports:
       - "53:53/tcp"
       - "53:53/udp"
-{% if not (domain_name_enable and domain_name and domain_pihole) %}
+{% if not pihole_vhost %}
       - "80:80/tcp"
 {% endif %}
     environment:
@@ -36,14 +36,14 @@ services:
 {% if pihole_upstream_dns %}
       FTLCONF_dns_upstreams: '{{ pihole_upstream_dns }}'
 {% endif %}
-{% if domain_name_enable and domain_name and domain_pihole %}
-      VIRTUAL_HOST: {{ domain_pihole }}.{{ domain_name }}
+{% if pihole_vhost %}
+      VIRTUAL_HOST: {{ pihole_vhost }}
       VIRTUAL_PORT: 80
       PROXY_LOCATION: {{ domain_pihole }}
 {% endif %}
     networks:
       - back-tier
-{% if domain_name_enable and domain_name and domain_pihole %}
+{% if pihole_vhost %}
       - front-tier
 {% endif %}
     dns:
@@ -55,26 +55,13 @@ services:
       - './etc-dnsmasq.d/:/etc/dnsmasq.d/'
     cap_add:
       - NET_ADMIN
-{% if domain_name_enable and domain_name %}
+{% if local_domain %}
     # adds hostname mappings to pihole /etc/hosts file
     extra_hosts:
       # # LAN hostnames for other docker containers using nginx-proxy
-      - "{{ domain_name }}:{{ ansible_facts['default_ipv4']['address'] }}"
-{% if domain_name_enable and domain_name and domain_pihole %}
-      - "{{ domain_pihole }}.{{ domain_name }}:{{ ansible_facts['default_ipv4']['address'] }}"
-{% endif %}
-{% if domain_name_enable and domain_name and domain_wireguard %}
-      - "{{ domain_wireguard }}.{{ domain_name }}:{{ ansible_facts['default_ipv4']['address'] }}"
-{% endif %}
-{% if domain_name_enable and domain_name and domain_grafana %}
-      - "{{ domain_grafana }}.{{ domain_name }}:{{ ansible_facts['default_ipv4']['address'] }}"
-{% endif %}
-{% if domain_name_enable and domain_name and domain_prometheus %}
-      - "{{ domain_prometheus }}.{{ domain_name }}:{{ ansible_facts['default_ipv4']['address'] }}"
-{% endif %}
-{% if domain_name_enable and domain_name and domain_homebridge is defined and domain_homebridge %}
-      - "{{ domain_homebridge }}.{{ domain_name }}:{{ ansible_facts['default_ipv4']['address'] }}"
-{% endif %}
+{% for host in [local_domain] + vhosts %}
+      - "{{ host }}:{{ ansible_facts['default_ipv4']['address'] }}"
+{% endfor %}
 {% endif %}
 
   pihole-exporter:

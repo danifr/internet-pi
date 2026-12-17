@@ -19,6 +19,7 @@
       loop:
         - example.config.yml
         - config.yml
+        - vars/vhosts.yml
 
     - name: Ensure shared Docker networks exist.
       community.docker.docker_network:

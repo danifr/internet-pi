@@ -1,6 +1,5 @@
 # {{ ansible_managed }}
 ---
-{% set wireguard_vhost = domain_name_enable and domain_name and domain_wireguard %}
 {% if wireguard_vhost %}
 {# Make sure wireguard and nginx-proxy are in the same network #}
 networks:
@@ -32,7 +31,7 @@ services:
       PASSWORD_HASH: '{{ wireguard_password_hash | replace('$', '$$') }}'
       PORT: 38081
 {% if wireguard_vhost %}
-      VIRTUAL_HOST: {{ domain_wireguard }}.{{ domain_name }}
+      VIRTUAL_HOST: {{ wireguard_vhost }}
       VIRTUAL_PORT: 38081
 {% endif %}
     ports:

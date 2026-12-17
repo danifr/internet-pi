@@ -1,0 +1,9 @@
+---
+# Derived from config.yml; empty string means "no virtual host".
+local_domain: "{{ domain_name if (domain_name_enable and domain_name) else '' }}"
+pihole_vhost: "{{ (domain_pihole ~ '.' ~ local_domain) if (local_domain and domain_pihole) else '' }}"
+wireguard_vhost: "{{ (domain_wireguard ~ '.' ~ local_domain) if (local_domain and domain_wireguard) else '' }}"
+grafana_vhost: "{{ (domain_grafana ~ '.' ~ local_domain) if (local_domain and domain_grafana) else '' }}"
+prometheus_vhost: "{{ (domain_prometheus ~ '.' ~ local_domain) if (local_domain and domain_prometheus) else '' }}"
+homebridge_vhost: "{{ (domain_homebridge ~ '.' ~ local_domain) if (local_domain and domain_homebridge) else '' }}"
+vhosts: "{{ [pihole_vhost, wireguard_vhost, grafana_vhost, prometheus_vhost, homebridge_vhost] | select | list }}"
