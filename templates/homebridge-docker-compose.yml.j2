@@ -40,6 +40,6 @@ services:
 
 networks:
   front-tier:
-    name: internet-monitoring-front-tier
+    name: {{ docker_network_front }}
     external: true
 {% endif %}

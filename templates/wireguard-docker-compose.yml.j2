@@ -5,7 +5,7 @@
 {# Make sure wireguard and nginx-proxy are in the same network #}
 networks:
   front-tier:
-    name: internet-monitoring-front-tier
+    name: {{ docker_network_front }}
     external: true
 
 {% endif %}

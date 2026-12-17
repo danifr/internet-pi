@@ -6,9 +6,11 @@ volumes:
 
 networks:
   front-tier:
-    name: internet-monitoring-front-tier
+    name: {{ docker_network_front }}
+    external: true
   back-tier:
-    name: internet-monitoring-back-tier
+    name: {{ docker_network_back }}
+    external: true
 
 services:
 {% if domain_name_enable %}

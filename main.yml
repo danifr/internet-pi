@@ -20,6 +20,13 @@
         - example.config.yml
         - config.yml
 
+    - name: Ensure shared Docker networks exist.
+      community.docker.docker_network:
+        name: "{{ item }}"
+      loop:
+        - "{{ docker_network_front }}"
+        - "{{ docker_network_back }}"
+
   handlers:
     - name: Include handlers.
       ansible.builtin.import_tasks: tasks/handlers.yml

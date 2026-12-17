@@ -4,12 +4,12 @@ networks:
 {% if domain_name_enable and domain_name and domain_pihole %}
 {# Make sure pihole and nginx-proxy are in the same network #}
   front-tier:
-    name: internet-monitoring-front-tier
+    name: {{ docker_network_front }}
     external: true
 {% endif %}
 {# pihole and pihole-exporter need to share network with Prometheus #}
   back-tier:
-    name: internet-monitoring-back-tier
+    name: {{ docker_network_back }}
     external: true
 
 

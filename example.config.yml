@@ -2,6 +2,10 @@
 # Location where configuration files will be stored.
 config_dir: '~'
 
+# Shared Docker networks, created before any service starts.
+docker_network_front: 'internet-monitoring-front-tier'  # services exposed via nginx-proxy
+docker_network_back: 'internet-monitoring-back-tier'    # Prometheus and its scrape targets
+
 # Docker image versions
 docker_image_versions:
   nginx_proxy: '1.11-alpine'
