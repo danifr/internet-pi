@@ -4,7 +4,6 @@
     path: "{{ config_dir }}/pi-hole"
     state: directory
     mode: 0755
-  become: false
   register: pi_hole_dir
 
 - name: Copy Pi-hole docker-compose template to Pi.
@@ -12,14 +11,12 @@
     src: templates/pi-hole-docker-compose.yml.j2
     dest: "{{ pi_hole_dir.path }}/docker-compose.yml"
     mode: '0600'
-  become: false
   notify: Restart pi-hole
 
 - name: Ensure Pi-hole is running.
   community.docker.docker_compose_v2:
     project_src: "{{ pi_hole_dir.path }}/"
     build: never
-  become: false
 
 - name: Ensure resolveconf exists.
   ansible.builtin.file:
@@ -28,6 +25,7 @@
     access_time: preserve
     modification_time: preserve
     mode: "0644"
+  become: true
 
 # Fallback lets the Pi pull images when Pi-hole is down.
 - name: Update resolveconf for local name server use.
@@ -35,12 +33,14 @@
     line: 'name_servers="127.0.0.1 8.8.8.8"'
     dest: "/etc/resolvconf.conf"
     regexp: "^#?name_servers="
+  become: true
   register: resolvconf_file
 
 - name: Regenerate resolvconf if file is changed.
   ansible.builtin.command: resolvconf -u
   changed_when: false
   when: resolvconf_file is changed
+  become: true
 
 - name: Get infos on container
   community.docker.docker_container_info:

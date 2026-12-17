@@ -1,7 +1,7 @@
 ---
 - name: Configure Internet Pi.
   hosts: internet_pi
-  become: true
+  become: false
   gather_facts: false
 
   pre_tasks:

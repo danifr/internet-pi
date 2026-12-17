@@ -6,14 +6,12 @@
     delete: false
     recursive: true
     perms: false
-  become: false
 
 # This is an upgrade task from 1.x to 2.x - can be removed for 3.x.
 - name: Ensure internet-monitoring directory is not a Git repository.
   ansible.builtin.file:
     path: "{{ config_dir }}/internet-monitoring/.git/"
     state: absent
-  become: false
 
 - name: Copy templated internet-monitoring files into place.
   ansible.builtin.template:
@@ -35,7 +33,6 @@
       dest: prometheus/pinghosts.yaml
       mode: '0644'
   notify: Restart internet-monitoring
-  become: false
 
 # Vendored from eko/pihole-exporter v1.2.0; update this file manually when upgrading the exporter.
 - name: Copy pihole-exporter dashboard to Grafana.
@@ -44,7 +41,6 @@
     dest: "{{ config_dir }}/internet-monitoring/grafana/provisioning/dashboards/pihole-exporter.json"
     mode: 0644
   notify: Restart internet-monitoring
-  become: false
   when: pihole_enable
 
 - name: Copy raspberry-monitoring dashboard config to grafana
@@ -53,11 +49,9 @@
     dest: "{{ config_dir }}/internet-monitoring/grafana/provisioning/dashboards/"
     mode: 0644
   notify: Restart internet-monitoring
-  become: false
   when: raspberry_monitoring_enable
 
 - name: Ensure internet-monitoring environment is running.
   community.docker.docker_compose_v2:
     project_src: "{{ config_dir }}/internet-monitoring/"
     build: never
-  become: false

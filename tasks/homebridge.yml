@@ -4,7 +4,6 @@
     path: "{{ config_dir }}/homebridge"
     state: directory
     mode: 0755
-  become: false
   register: homebridge_dir
 
 - name: Copy Homebridge docker-compose template to Pi.
@@ -12,7 +11,6 @@
     src: templates/homebridge-docker-compose.yml.j2
     dest: "{{ homebridge_dir.path }}/docker-compose.yml"
     mode: '0600'
-  become: false
   notify: Restart homebridge
 
 - name: Copy Homebridge nginx proxy config to Pi.
@@ -20,7 +18,6 @@
     src: templates/homebridge-nginx-proxy.conf.j2
     dest: "{{ homebridge_dir.path }}/nginx-proxy.conf"
     mode: '0640'
-  become: false
   when: domain_name_enable and domain_name and domain_homebridge is defined
   notify: Restart homebridge
 
@@ -29,14 +26,12 @@
     path: "{{ homebridge_dir.path }}/homebridge"
     state: directory
     mode: 0755
-  become: false
 
 - name: Copy Homebridge Avahi daemon config to Pi.
   ansible.builtin.template:
     src: templates/homebridge-avahi-daemon.conf.j2
     dest: "{{ homebridge_dir.path }}/avahi-daemon.conf"
     mode: '0644'
-  become: false
   notify: Restart homebridge
 
 - name: Copy Homebridge config template to Pi.
@@ -44,7 +39,6 @@
     src: templates/homebridge-config.json.j2
     dest: "{{ homebridge_dir.path }}/homebridge/config.json"
     mode: '0640'
-  become: false
   notify: Restart homebridge
 
 - name: Check if Homebridge auth.json exists.
@@ -83,7 +77,6 @@
   community.docker.docker_compose_v2:
     project_src: "{{ homebridge_dir.path }}/"
     build: never
-  become: false
 
 - name: Wait for Homebridge to be ready.
   ansible.builtin.uri:
@@ -114,5 +107,4 @@
     project_src: "{{ homebridge_dir.path }}/"
     build: never
     state: restarted
-  become: false
   when: plugin_install.changed
