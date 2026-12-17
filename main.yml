@@ -21,6 +21,17 @@
         - config.yml
         - vars/vhosts.yml
 
+    # config.yml replaces docker_image_versions as a whole, so fill in images
+    # it doesn't list (e.g. ones added later) from the example file.
+    - name: Load default image versions.
+      ansible.builtin.include_vars:
+        file: example.config.yml
+        name: example_config
+
+    - name: Use default versions for images missing from config.yml.
+      ansible.builtin.set_fact:
+        docker_image_versions: "{{ example_config.docker_image_versions | combine(docker_image_versions) }}"
+
     - name: Ensure shared Docker networks exist.
       community.docker.docker_network:
         name: "{{ item }}"
