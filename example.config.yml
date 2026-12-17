@@ -17,7 +17,7 @@ docker_image_versions:
   pihole: '2026.11.0'
   pihole_exporter: 'v1.4.0'
   wireguard: '14'
-  homebridge: '2026-12-11'
+  homebridge: '2026-12-11'  # ubuntu stream is dropping armv7; check before bumping
   php_apache: '8.5.13-apache'
   starlink_exporter: '0.10.1'  # amd64/arm64 only, no 32-bit image
 
