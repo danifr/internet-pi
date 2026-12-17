@@ -41,12 +41,3 @@
   changed_when: false
   when: resolvconf_file is changed
   become: true
-
-- name: Get infos on container
-  community.docker.docker_container_info:
-    name: pihole
-  register: result
-
-- name: Set pihole ip address
-  ansible.builtin.set_fact:
-    pihole_ipv4: "{{ (result.container.NetworkSettings.Networks | dict2items)[0].value.IPAddress }}"

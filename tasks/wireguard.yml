@@ -1,4 +1,12 @@
 ---
+- name: Ensure a wg-easy admin password hash is configured.
+  ansible.builtin.assert:
+    that: wireguard_password_hash | length > 0
+    fail_msg: >-
+      Set wireguard_password_hash in config.yml. Generate it with:
+      docker run --rm ghcr.io/wg-easy/wg-easy:{{ docker_image_versions.wireguard }} wgpw 'your-password'
+    quiet: true
+
 - name: Create wireguard folder.
   ansible.builtin.file:
     path: "{{ config_dir }}/wireguard"

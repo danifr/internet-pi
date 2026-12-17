@@ -25,16 +25,17 @@ So that's what this is.
 
 **WireGuard**: Installs [wg-easy](https://github.com/wg-easy/wg-easy), the easiest way to run WireGuard VPN + Web-based Admin UI.
 
-Just add this settion to your `config.yml` file:
+Just add this section to your `config.yml` file:
 
 ```
-domain_wireguard: 'wireguard' # to access wireguard webUI via: http://wireguard.home.local
+domain_wireguard: 'wireguard' # to access wireguard webUI via: http://wireguard.home.internal
 
 wireguard_enable: true
 wireguard_host: 'home.dyndns.com'
-wireguard_default_address: 10.8.100.x
-wireguard_password: "Supersecret"
+wireguard_password_hash: '$2a$12$...'
 ```
+
+Generate the web UI password hash with `docker run --rm ghcr.io/wg-easy/wg-easy:14 wgpw 'your-password'`. The image is pinned to wg-easy v14, the last release that supports 32-bit Raspberry Pi OS (armv6/armv7). Clients get the Pi as DNS server when Pi-hole is enabled.
 
 (✨ danifr's fork) **Rasberry Pi monitoring**: Installs a Grafana dashboard to monitor your Raspberry Pi stats. Metrics are collected by node_exporter, with GPU temperature exposed via a cron-driven textfile collector using `vcgencmd`.
 

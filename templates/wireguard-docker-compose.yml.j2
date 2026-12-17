@@ -1,39 +1,45 @@
 # {{ ansible_managed }}
 ---
-{% if domain_name_enable and domain_name and domain_wireguard %}
+{% set wireguard_vhost = domain_name_enable and domain_name and domain_wireguard %}
+{% if wireguard_vhost %}
 {# Make sure wireguard and nginx-proxy are in the same network #}
 networks:
   front-tier:
     name: internet-monitoring-front-tier
     external: true
-{% endif %}
 
+{% endif %}
+# wg-easy v14 is the last release with armv6/armv7 images.
 services:
   wireguard:
     container_name: "wg-easy"
     image: "ghcr.io/wg-easy/wg-easy:{{ docker_image_versions.wireguard }}"
+{% if wireguard_vhost %}
     networks:
       - front-tier
+{% endif %}
     sysctls:
       net.ipv4.conf.all.src_valid_mark: 1
       net.ipv4.ip_forward: 1
     cap_add:
       - NET_ADMIN
       - SYS_MODULE
-    expose:
-      - 38081
     environment:
       WG_HOST: "{{ wireguard_host }}"
-      WG_DEFAULT_DNS: "{{ pihole_ipv4 }}"
-      WG_DEFAULT_ADDRESS: "{{ wireguard_default_address }}"
-      PASSWORD: "{{ wireguard_password }}"
+{% if pihole_enable %}
+      WG_DEFAULT_DNS: "{{ ansible_facts['default_ipv4']['address'] }}"
+{% endif %}
+      PASSWORD_HASH: '{{ wireguard_password_hash | replace('$', '$$') }}'
       PORT: 38081
-{% if domain_name_enable and domain_name and domain_wireguard %}
+{% if wireguard_vhost %}
       VIRTUAL_HOST: {{ domain_wireguard }}.{{ domain_name }}
       VIRTUAL_PORT: 38081
 {% endif %}
     ports:
       - "51820:51820/udp"
+{% if not wireguard_vhost %}
+      - "38081:38081/tcp"
+{% endif %}
     volumes:
       - ./config/:/etc/wireguard
     restart: unless-stopped

@@ -12,7 +12,7 @@ docker_image_versions:
   node_exporter: 'v1.12.1'
   pihole: '2026.07.2'
   pihole_exporter: 'v1.2.0'
-  wireguard: '15'
+  wireguard: '14'
   homebridge: '2026-07-20'
   php_apache: '8.5.8-apache'
   starlink_exporter: '0.9.2'
@@ -33,10 +33,10 @@ pihole_timezone: America/Chicago
 pihole_password: "change-this-password"
 pihole_upstream_dns: ""  # e.g. '10.0.2.1' or '1.1.1.1;1.0.0.1'; empty uses Pi-hole default
 
-wireguard_enable: true
+wireguard_enable: false
 wireguard_host: 'public.hostname.of.your.VPN.server'
-wireguard_default_address: 10.8.0.x
-wireguard_password: "change-this-password"
+# bcrypt hash for the web UI: docker run --rm ghcr.io/wg-easy/wg-easy:14 wgpw 'your-password'
+wireguard_password_hash: ''
 
 # Raspberry monitoring configuration
 raspberry_monitoring_enable: false
