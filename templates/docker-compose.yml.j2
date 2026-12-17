@@ -111,7 +111,7 @@ services:
   nodeexp:
     image: prom/node-exporter:{{ docker_image_versions.node_exporter }}
     restart: always
-    privileged: true
+    pid: host
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - /proc:/host/proc:ro
