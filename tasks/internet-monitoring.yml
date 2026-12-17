@@ -19,16 +19,21 @@
   ansible.builtin.template:
     src: templates/{{ item.src }}
     dest: "{{ config_dir }}/internet-monitoring/{{ item.dest }}"
-    mode: 0644
+    mode: "{{ item.mode }}"
   loop:
     - src: docker-compose.yml.j2
       dest: docker-compose.yml
+      mode: '0600'
     - src: grafana-config.monitoring.j2
       dest: grafana/config.monitoring
+      mode: '0600'
+    # Prometheus runs as nobody and needs to read its config.
     - src: prometheus.yml.j2
       dest: prometheus/prometheus.yml
+      mode: '0644'
     - src: prometheus-pinghosts.yaml.j2
       dest: prometheus/pinghosts.yaml
+      mode: '0644'
   notify: Restart internet-monitoring
   become: false
 

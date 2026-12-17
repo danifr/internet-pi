@@ -11,7 +11,7 @@
   ansible.builtin.template:
     src: templates/pi-hole-docker-compose.yml.j2
     dest: "{{ pi_hole_dir.path }}/docker-compose.yml"
-    mode: '0640'
+    mode: '0600'
   become: false
   notify: Restart pi-hole
 
@@ -27,7 +27,7 @@
     state: touch
     access_time: preserve
     modification_time: preserve
-    mode: "0744"
+    mode: "0644"
 
 # Fallback lets the Pi pull images when Pi-hole is down.
 - name: Update resolveconf for local name server use.

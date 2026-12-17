@@ -12,7 +12,7 @@
   ansible.builtin.template:
     src: templates/shelly-plug-docker-compose.yml.j2
     dest: "{{ config_dir }}/shelly-plug-prometheus/docker-compose.yml"
-    mode: '0640'
+    mode: '0600'
   become: false
   notify: Restart shelly-plug-prometheus
 
