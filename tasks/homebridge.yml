@@ -54,16 +54,28 @@
 
 - name: Create Homebridge admin account.
   ansible.builtin.command:
-    cmd: >
-      docker exec homebridge node -e "
+    argv:
+      - docker
+      - exec
+      - -e
+      - HB_ADMIN_USERNAME
+      - -e
+      - HB_ADMIN_PASSWORD
+      - homebridge
+      - node
+      - -e
+      - |
         const crypto = require('crypto');
         const fs = require('fs');
+        const username = process.env.HB_ADMIN_USERNAME;
         const salt = crypto.randomBytes(32).toString('hex');
-        crypto.pbkdf2('{{ homebridge_admin_password }}', salt, 1000, 64, 'sha512', (err, key) => {
-          const auth = [{id:1, username:'{{ homebridge_admin_username }}', name:'{{ homebridge_admin_username }}', hashedPassword:key.toString('hex'), salt:salt, admin:true}];
-          fs.writeFileSync('/var/lib/homebridge/auth.json', JSON.stringify(auth, null, 4));
-        });
-      "
+        const key = crypto.pbkdf2Sync(process.env.HB_ADMIN_PASSWORD, salt, 1000, 64, 'sha512');
+        const auth = [{id: 1, username, name: username, hashedPassword: key.toString('hex'), salt, admin: true}];
+        fs.writeFileSync('/var/lib/homebridge/auth.json', JSON.stringify(auth, null, 4));
+  environment:
+    HB_ADMIN_USERNAME: "{{ homebridge_admin_username }}"
+    HB_ADMIN_PASSWORD: "{{ homebridge_admin_password }}"
+  no_log: true
   when: not homebridge_auth_file.stat.exists
   changed_when: true
 
