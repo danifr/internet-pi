@@ -33,13 +33,14 @@
       ansible.builtin.import_tasks: tasks/handlers.yml
 
   tasks:
-    - name: Set up Internet Monitoring.
-      ansible.builtin.import_tasks: tasks/internet-monitoring.yml
-      when: monitoring_enable
-
+    # Creates the textfile collector directory node-exporter mounts.
     - name: Set up Raspberry Pi Monitoring.
       ansible.builtin.import_tasks: tasks/raspberry-monitoring.yml
       when: raspberry_monitoring_enable
+
+    - name: Set up Internet Monitoring.
+      ansible.builtin.import_tasks: tasks/internet-monitoring.yml
+      when: monitoring_enable
 
     - name: Set up Pi Hole.
       ansible.builtin.import_tasks: tasks/pi-hole.yml
