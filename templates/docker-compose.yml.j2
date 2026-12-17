@@ -19,12 +19,32 @@ services:
     restart: always
     ports:
       - "80:80"
+{% if tls_domain %}
+      - "443:443"
+{% endif %}
     networks:
       - back-tier
       - front-tier
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - /var/run/docker.sock:/tmp/docker.sock:ro
+{% if tls_domain %}
+      # nginx-proxy uses <tls_domain>.crt for every *.<tls_domain> virtual host.
+      - ./certs:/etc/nginx/certs:ro
+{% endif %}
+{% endif %}
+{% if tls_domain %}
+
+  acme-sh:
+    image: neilpang/acme.sh:{{ docker_image_versions.acme_sh }}
+    restart: always
+    command: daemon
+    volumes:
+      - ./acme:/acme.sh
+      - ./certs:/certs
+    environment:
+      IONOS_PREFIX: {{ tls_ionos_api_prefix | replace('$', '$$') | to_json }}
+      IONOS_SECRET: {{ tls_ionos_api_secret | replace('$', '$$') | to_json }}
 {% endif %}
 
   prometheus:

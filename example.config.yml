@@ -20,6 +20,7 @@ docker_image_versions:
   homebridge: '2026-12-11'  # ubuntu stream is dropping armv7; check before bumping
   php_apache: '8.5.13-apache'
   starlink_exporter: '0.10.1'  # amd64/arm64 only, no 32-bit image
+  acme_sh: '3.1.8'
 
 # Domain names configuration (related services need to be enabled).
 domain_name_enable: false
@@ -31,6 +32,15 @@ domain_grafana: 'grafana'        # to access grafana via: http://grafana.home.in
 domain_prometheus: 'prometheus'  # to access prometheus via: http://prometheus.home.internal
 domain_wireguard: 'wireguard'    # to access wireguard via: http://wireguard.home.internal
 domain_homebridge: 'homebridge'  # to access homebridge via: http://homebridge.home.internal
+
+# HTTPS for the domain names above, with a Let's Encrypt wildcard certificate
+# for *.<domain_name>. It uses the DNS-01 challenge, so no public DNS records or
+# open ports are needed, but domain_name must be a subdomain of a public domain
+# you control (e.g. 'home.example.com'). Only IONOS DNS is supported for now.
+tls_enable: false
+tls_acme_staging: true  # set to false once the staging certificate works
+tls_ionos_api_prefix: ''
+tls_ionos_api_secret: ''
 
 # Pi-hole configuration.
 pihole_enable: true

@@ -15,6 +15,14 @@
       - grafana
     state: restarted
 
+- name: Restart nginx-proxy
+  community.docker.docker_compose_v2:
+    project_src: "{{ config_dir }}/internet-monitoring/"
+    build: never
+    services:
+      - nginx-proxy
+    state: restarted
+
 - name: Restart shelly-plug-prometheus
   community.docker.docker_compose_v2:
     project_src: "{{ config_dir }}/shelly-plug-prometheus/"

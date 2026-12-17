@@ -42,6 +42,10 @@
       ansible.builtin.import_tasks: tasks/internet-monitoring.yml
       when: monitoring_enable
 
+    - name: Set up TLS certificates.
+      ansible.builtin.import_tasks: tasks/tls.yml
+      when: tls_domain | length > 0
+
     - name: Set up Pi Hole.
       ansible.builtin.import_tasks: tasks/pi-hole.yml
       when: pihole_enable

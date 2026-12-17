@@ -94,6 +94,21 @@ It should also work with Ubuntu for Pi, or Arch Linux, but has not been tested o
 
 Visit the Pi's IP address (e.g. http://192.168.1.10/admin), or `http://pihole.<domain_name>/admin` if `domain_name_enable` is set, and use the `pihole_password` you configured in your `config.yml` file. An existing pi-hole installation can be left unaltered by disabling the setup of this project's installation in your `config.yml` (`pihole_enable: false`). To use your own upstream DNS server (e.g. a router running Unbound), set `pihole_upstream_dns`; servers set this way are read-only in the Pi-hole UI.
 
+### HTTPS (optional)
+
+With `tls_enable: true`, nginx-proxy serves the domain names over HTTPS with a Let's Encrypt wildcard certificate for `*.<domain_name>`, and redirects HTTP to HTTPS. The certificate is issued with the DNS-01 challenge through the IONOS DNS API, so the names don't need public DNS records and the Pi doesn't need open ports (it works behind CG-NAT). `domain_name` must be a subdomain of a domain you manage at IONOS, e.g. `home.example.com`.
+
+```yaml
+domain_name_enable: true
+domain_name: 'home.example.com'
+tls_enable: true
+tls_acme_staging: true  # first get a staging certificate, then set to false
+tls_ionos_api_prefix: '...'
+tls_ionos_api_secret: '...'
+```
+
+Create the API key at the IONOS developer portal. acme.sh renews the certificate automatically, and a daily cron job reloads nginx-proxy to pick it up. HTTPS responses send HSTS for one year, so browsers will refuse plain HTTP for these names after their first visit.
+
 ### Grafana
 
 Visit `http://grafana.<domain_name>/` if `domain_name_enable` is set, or the Pi's IP address with port 3030 otherwise (e.g. http://192.168.1.10:3030/), and log in with username `admin` and the password `monitoring_grafana_admin_password` you configured in your `config.yml`.

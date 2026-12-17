@@ -11,4 +11,7 @@ prometheus_vhost: >-
   {{ (domain_prometheus ~ '.' ~ local_domain) if (local_domain and domain_prometheus and monitoring_enable) else '' }}
 homebridge_vhost: >-
   {{ (domain_homebridge ~ '.' ~ local_domain) if (local_domain and domain_homebridge and homebridge_enable) else '' }}
+tls_domain: "{{ local_domain if (tls_enable and monitoring_enable and vhosts) else '' }}"
+tls_cert_file: "{{ config_dir }}/internet-monitoring/certs/{{ tls_domain }}.crt"
+tls_acme_server: "{{ 'letsencrypt_test' if (tls_acme_staging | bool) else 'letsencrypt' }}"
 vhosts: "{{ [pihole_vhost, wireguard_vhost, grafana_vhost, prometheus_vhost, homebridge_vhost] | select | list }}"

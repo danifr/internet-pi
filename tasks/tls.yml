@@ -1,0 +1,82 @@
+---
+- name: Ensure TLS settings are complete.
+  ansible.builtin.assert:
+    that:
+      - tls_ionos_api_prefix | length > 0
+      - tls_ionos_api_secret | length > 0
+    fail_msg: Set tls_ionos_api_prefix and tls_ionos_api_secret in config.yml.
+    quiet: true
+
+- name: Check the installed certificate.
+  ansible.builtin.command:
+    argv: [openssl, x509, -noout, -issuer, -in, "{{ tls_cert_file }}"]
+  register: tls_cert_issuer
+  changed_when: false
+  failed_when: false
+
+# Issue when there is no certificate yet, or when it comes from the other
+# Let's Encrypt environment (staging certificates say "(STAGING)" in the issuer).
+- name: Decide whether a certificate must be issued.
+  ansible.builtin.set_fact:
+    tls_issue: >-
+      {{ tls_cert_issuer.rc != 0
+         or (('STAGING' in tls_cert_issuer.stdout) != (tls_acme_staging | bool)) }}
+
+- name: Issue the wildcard certificate.
+  ansible.builtin.command:
+    argv:
+      - docker
+      - compose
+      - --project-directory
+      - "{{ config_dir }}/internet-monitoring"
+      - exec
+      - -T
+      - acme-sh
+      - acme.sh
+      - --issue
+      - --dns
+      - dns_ionos
+      - --domain
+      - "*.{{ tls_domain }}"
+      - --server
+      - "{{ tls_acme_server }}"
+      - --keylength
+      - ec-256
+      - --force
+  register: tls_issue_result
+  changed_when: tls_issue_result.rc == 0
+  when: tls_issue | bool
+
+# acme.sh remembers this and reinstalls the certificate after each renewal.
+- name: Install the certificate where nginx-proxy looks for it.
+  ansible.builtin.command:
+    argv:
+      - docker
+      - compose
+      - --project-directory
+      - "{{ config_dir }}/internet-monitoring"
+      - exec
+      - -T
+      - acme-sh
+      - acme.sh
+      - --install-cert
+      - --domain
+      - "*.{{ tls_domain }}"
+      - --ecc
+      - --key-file
+      - "/certs/{{ tls_domain }}.key"
+      - --fullchain-file
+      - "/certs/{{ tls_domain }}.crt"
+  when: tls_issue | bool
+  changed_when: true
+  notify: Restart nginx-proxy
+
+# nginx only loads renewed certificates on reload.
+- name: Reload nginx-proxy daily to pick up renewed certificates.
+  ansible.builtin.cron:
+    name: nginx_proxy_reload
+    job: >-
+      docker compose --project-directory {{ config_dir }}/internet-monitoring
+      exec -T nginx-proxy nginx -s reload >/dev/null 2>&1
+    hour: "4"
+    minute: "30"
