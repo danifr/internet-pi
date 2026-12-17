@@ -7,12 +7,6 @@
     recursive: true
     perms: false
 
-# This is an upgrade task from 1.x to 2.x - can be removed for 3.x.
-- name: Ensure internet-monitoring directory is not a Git repository.
-  ansible.builtin.file:
-    path: "{{ config_dir }}/internet-monitoring/.git/"
-    state: absent
-
 - name: Copy internet-monitoring docker-compose and Grafana environment files.
   ansible.builtin.template:
     src: templates/{{ item.src }}

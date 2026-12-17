@@ -46,9 +46,6 @@ services:
     ports:
       - 9090:9090
 {% endif %}
-    links:
-      - ping:ping
-      - speedtest:speedtest
     networks:
       - back-tier
 {% if prometheus_vhost %}
@@ -92,8 +89,6 @@ services:
       - ./blackbox/config:/config
     expose:
       - 9115
-    tty: true
-    stdin_open: true
     command:
       - '--config.file=/config/blackbox.yml'
     networks:
