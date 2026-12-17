@@ -15,5 +15,8 @@ datasources:
     access: proxy
     orgId: 1
     url: http://prometheus:9090
+    jsonData:
+      # Lets Grafana size $__rate_interval to the real scrape interval.
+      timeInterval: {{ prometheus_scrape_interval | to_json }}
     version: 1
     editable: true

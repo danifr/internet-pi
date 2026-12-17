@@ -18,6 +18,20 @@
     - src: grafana-config.monitoring.j2
       dest: grafana/config.monitoring
 
+# Grafana reads data source provisioning only at start-up.
+- name: Ensure Grafana data source provisioning directory exists.
+  ansible.builtin.file:
+    path: "{{ config_dir }}/internet-monitoring/grafana/provisioning/datasources"
+    state: directory
+    mode: '0755'
+
+- name: Copy Grafana data source config.
+  ansible.builtin.template:
+    src: templates/grafana-datasource.yml.j2
+    dest: "{{ config_dir }}/internet-monitoring/grafana/provisioning/datasources/datasource.yml"
+    mode: '0644'
+  notify: Restart grafana
+
 # Prometheus runs as nobody and needs to read its config. Mounted files are
 # not tracked by docker compose, so changes need an explicit restart.
 - name: Copy Prometheus config files.
