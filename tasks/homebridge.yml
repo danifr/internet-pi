@@ -11,7 +11,6 @@
     src: templates/homebridge-docker-compose.yml.j2
     dest: "{{ homebridge_dir.path }}/docker-compose.yml"
     mode: '0600'
-  notify: Restart homebridge
 
 - name: Copy Homebridge nginx proxy config to Pi.
   ansible.builtin.template:
@@ -101,10 +100,4 @@
   changed_when: "'added' in plugin_install.stdout"
   failed_when: plugin_install.rc != 0
   when: "'@homebridge-plugins/homebridge-camera-ffmpeg' not in plugin_check.stdout"
-
-- name: Restart Homebridge after plugin install.
-  community.docker.docker_compose_v2:
-    project_src: "{{ homebridge_dir.path }}/"
-    build: never
-    state: restarted
-  when: plugin_install.changed
+  notify: Restart homebridge

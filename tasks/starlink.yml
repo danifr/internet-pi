@@ -10,7 +10,6 @@
     src: templates/starlink-docker-compose.yml.j2
     dest: "{{ config_dir }}/starlink-exporter/docker-compose.yml"
     mode: '0600'
-  notify: Restart starlink-exporter
 
 - name: Ensure Starlink Prometheus exporter is running.
   community.docker.docker_compose_v2:

@@ -13,26 +13,30 @@
     path: "{{ config_dir }}/internet-monitoring/.git/"
     state: absent
 
-- name: Copy templated internet-monitoring files into place.
+- name: Copy internet-monitoring docker-compose and Grafana environment files.
   ansible.builtin.template:
     src: templates/{{ item.src }}
     dest: "{{ config_dir }}/internet-monitoring/{{ item.dest }}"
-    mode: "{{ item.mode }}"
+    mode: '0600'
   loop:
     - src: docker-compose.yml.j2
       dest: docker-compose.yml
-      mode: '0600'
     - src: grafana-config.monitoring.j2
       dest: grafana/config.monitoring
-      mode: '0600'
-    # Prometheus runs as nobody and needs to read its config.
+
+# Prometheus runs as nobody and needs to read its config. Mounted files are
+# not tracked by docker compose, so changes need an explicit restart.
+- name: Copy Prometheus config files.
+  ansible.builtin.template:
+    src: templates/{{ item.src }}
+    dest: "{{ config_dir }}/internet-monitoring/prometheus/{{ item.dest }}"
+    mode: '0644'
+  loop:
     - src: prometheus.yml.j2
-      dest: prometheus/prometheus.yml
-      mode: '0644'
+      dest: prometheus.yml
     - src: prometheus-pinghosts.yaml.j2
-      dest: prometheus/pinghosts.yaml
-      mode: '0644'
-  notify: Restart internet-monitoring
+      dest: pinghosts.yaml
+  notify: Restart prometheus
 
 # Vendored from eko/pihole-exporter v1.2.0; update this file manually when upgrading the exporter.
 - name: Copy pihole-exporter dashboard to Grafana.
@@ -40,7 +44,6 @@
     src: files/pihole-exporter.json
     dest: "{{ config_dir }}/internet-monitoring/grafana/provisioning/dashboards/pihole-exporter.json"
     mode: 0644
-  notify: Restart internet-monitoring
   when: pihole_enable
 
 - name: Copy raspberry-monitoring dashboard config to grafana
@@ -48,7 +51,6 @@
     src: files/raspberry-monitoring.json
     dest: "{{ config_dir }}/internet-monitoring/grafana/provisioning/dashboards/"
     mode: 0644
-  notify: Restart internet-monitoring
   when: raspberry_monitoring_enable
 
 - name: Ensure internet-monitoring environment is running.

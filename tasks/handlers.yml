@@ -1,32 +1,15 @@
 ---
-- name: Restart pi-hole
-  community.docker.docker_compose_v2:
-    project_src: "{{ config_dir }}/pi-hole/"
-    build: never
-    state: restarted
-
-
-- name: Restart internet-monitoring
+- name: Restart prometheus
   community.docker.docker_compose_v2:
     project_src: "{{ config_dir }}/internet-monitoring/"
     build: never
-    state: restarted
-
-- name: Restart wireguard
-  community.docker.docker_compose_v2:
-    project_src: "{{ config_dir }}/wireguard/"
-    build: never
+    services:
+      - prometheus
     state: restarted
 
 - name: Restart shelly-plug-prometheus
   community.docker.docker_compose_v2:
     project_src: "{{ config_dir }}/shelly-plug-prometheus/"
-    build: never
-    state: restarted
-
-- name: Restart starlink-exporter
-  community.docker.docker_compose_v2:
-    project_src: "{{ config_dir }}/starlink-exporter/"
     build: never
     state: restarted
 

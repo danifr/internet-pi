@@ -12,7 +12,6 @@
     src: templates/shelly-plug-docker-compose.yml.j2
     dest: "{{ config_dir }}/shelly-plug-prometheus/docker-compose.yml"
     mode: '0600'
-  notify: Restart shelly-plug-prometheus
 
 - name: Ensure Shelly Plug Prometheus exporter is running.
   community.docker.docker_compose_v2:
