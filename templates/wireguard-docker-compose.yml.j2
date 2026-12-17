@@ -24,11 +24,11 @@ services:
       - NET_ADMIN
       - SYS_MODULE
     environment:
-      WG_HOST: "{{ wireguard_host }}"
+      WG_HOST: {{ wireguard_host | to_json }}
 {% if pihole_enable %}
-      WG_DEFAULT_DNS: "{{ ansible_facts['default_ipv4']['address'] }}"
+      WG_DEFAULT_DNS: {{ ansible_facts['default_ipv4']['address'] | to_json }}
 {% endif %}
-      PASSWORD_HASH: '{{ wireguard_password_hash | replace('$', '$$') }}'
+      PASSWORD_HASH: {{ wireguard_password_hash | replace('$', '$$') | to_json }}
       PORT: 38081
 {% if wireguard_vhost %}
       VIRTUAL_HOST: {{ wireguard_vhost }}

@@ -7,9 +7,9 @@ services:
     ports:
       - "9924:80"
     environment:
-      SHELLY_HOSTNAME: '{{ shelly_plug_hostname }}'
-      SHELLY_HTTP_USERNAME: '{{ shelly_plug_http_username }}'
-      SHELLY_HTTP_PASSWORD: '{{ shelly_plug_http_password }}'
+      SHELLY_HOSTNAME: {{ shelly_plug_hostname | to_json }}
+      SHELLY_HTTP_USERNAME: {{ shelly_plug_http_username | replace('$', '$$') | to_json }}
+      SHELLY_HTTP_PASSWORD: {{ shelly_plug_http_password | replace('$', '$$') | to_json }}
     volumes:
       - './:/var/www/html'
     restart: unless-stopped

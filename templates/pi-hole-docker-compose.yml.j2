@@ -19,7 +19,7 @@ services:
     container_name: pihole
     image: pihole/pihole:{{ docker_image_versions.pihole }}
     restart: unless-stopped
-    hostname: '{{ pihole_hostname }}'
+    hostname: {{ pihole_hostname | to_json }}
     ports:
       - "53:53/tcp"
       - "53:53/udp"
@@ -27,14 +27,14 @@ services:
       - "80:80/tcp"
 {% endif %}
     environment:
-      TZ: '{{ pihole_timezone }}'
-      FTLCONF_webserver_api_password: '{{ pihole_password }}'
-      FTLCONF_dns_reply_host_IPv4: '{{ ansible_facts['default_ipv4']['address'] }}'
+      TZ: {{ pihole_timezone | to_json }}
+      FTLCONF_webserver_api_password: {{ pihole_password | replace('$', '$$') | to_json }}
+      FTLCONF_dns_reply_host_IPv4: {{ ansible_facts['default_ipv4']['address'] | to_json }}
       FTLCONF_dns_listeningMode: 'ALL' # ALL is required to accept queries from Tailscale clients via Docker NAT
       FTLCONF_webserver_port: '80'
-      FTLCONF_dns_interface: '{{ ansible_facts['default_ipv4']['interface'] }}'
+      FTLCONF_dns_interface: {{ ansible_facts['default_ipv4']['interface'] | to_json }}
 {% if pihole_upstream_dns %}
-      FTLCONF_dns_upstreams: '{{ pihole_upstream_dns }}'
+      FTLCONF_dns_upstreams: {{ pihole_upstream_dns | replace('$', '$$') | to_json }}
 {% endif %}
 {% if pihole_vhost %}
       VIRTUAL_HOST: {{ pihole_vhost }}
@@ -60,7 +60,7 @@ services:
     extra_hosts:
       # # LAN hostnames for other docker containers using nginx-proxy
 {% for host in [local_domain] + vhosts %}
-      - "{{ host }}:{{ ansible_facts['default_ipv4']['address'] }}"
+      - {{ (host ~ ':' ~ ansible_facts['default_ipv4']['address']) | to_json }}
 {% endfor %}
 {% endif %}
 
@@ -74,7 +74,7 @@ services:
     expose:
       - 9617
     environment:
-      PIHOLE_HOSTNAME: '{{ pihole_hostname }}'
-      PIHOLE_PASSWORD: '{{ pihole_password }}'
+      PIHOLE_HOSTNAME: {{ pihole_hostname | to_json }}
+      PIHOLE_PASSWORD: {{ pihole_password | replace('$', '$$') | to_json }}
       INTERVAL: '30s'
       PORT: 9617

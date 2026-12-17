@@ -13,7 +13,7 @@ services:
 {% if homebridge_devices | default([]) %}
     devices:
 {% for device in homebridge_devices | default([]) %}
-      - "{{ device }}"
+      - {{ device | to_json }}
 {% endfor %}
 {% endif %}
     volumes:
